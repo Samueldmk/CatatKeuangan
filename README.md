@@ -23,6 +23,13 @@ Aplikasi Android untuk mencatat pemasukan dan pengeluaran harian, dengan input s
 - **Pengingat harian** (menu ⋮): notifikasi pada jam pilihan, dengan tombol "Catat dengan suara".
 - Data disimpan di HP (SQLite), tanpa internet. Pengenal suara memakai layanan Google di HP.
 
+## Unduh APK
+- **Versi terbaru dari kode**: buka tab **Actions** → pilih run "Build APK" teratas yang berhasil → unduh file
+  `CatatKeuangan-xxxxxxx.apk` di bagian *Artifacts* (perlu login GitHub; file berupa .zip berisi APK).
+- **Versi rilis**: buat tag versi, maka APK otomatis dilampirkan di halaman **Releases**:
+
+      git tag v1.0 && git push origin v1.0
+
 ## Build
 Butuh JDK 17+ dan Android SDK (platform 35).
 

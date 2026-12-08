@@ -1,0 +1,67 @@
+name: Build APK
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # untuk membuat Release saat push tag v*
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Jalankan tes
+        run: ./gradlew testDebugUnitTest --console=plain
+
+      - name: Build APK rilis
+        run: ./gradlew assembleRelease --console=plain
+
+      - name: Beri nama APK
+        id: apk
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then NAME="CatatKeuangan-${GITHUB_REF_NAME}.apk"
+          else NAME="CatatKeuangan-${GITHUB_SHA::7}.apk"; fi
+          cp app/build/outputs/apk/release/app-release.apk "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Unggah APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}
+          retention-days: 30
+
+      - name: Unggah hasil tes & cuplikan layar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: laporan-tes
+          path: |
+            app/build/reports/tests/
+            screens/
+          retention-days: 14
+
+      - name: Buat GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.apk.outputs.name }}
+          generate_release_notes: true
